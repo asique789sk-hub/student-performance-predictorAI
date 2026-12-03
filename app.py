@@ -44,7 +44,14 @@ st.markdown(
         background: rgba(128, 128, 128, 0.08);
         border: 1px solid rgba(128, 128, 128, 0.22);
         border-radius: 10px;
-        padding: 12px 16px;
+        padding: 10px 14px;
+        margin-bottom: 6px;
+    }
+    [data-testid="stMetricValue"] {
+        font-size: 1.45rem !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: unset !important;
     }
     .stButton > button[kind="primary"] {
         background-color: #0F766E;
@@ -240,14 +247,13 @@ tab_predict, tab_sim, tab_batch, tab_research = st.tabs([
 ])
 
 with tab_predict:
-    col_left, col_right = st.columns([1.15, 1.0], gap="large")
+    col_left, col_right = st.columns([1.2, 1.0], gap="large")
 
     with col_left:
         st.markdown("##### Predicted Score & Habit Drivers")
-        m1, m2, m3 = st.columns(3)
-        m1.metric("Predicted Score", f"{pred_score:.1f} / 100", delta=f"{pred_score - cohort_avg:+.1f} vs avg")
-        m2.metric("Risk Tier", risk_label)
-        m3.metric("Class Percentile", f"{percentile}th")
+        st.metric("Predicted Score", f"{pred_score:.1f} / 100", delta=f"{pred_score - cohort_avg:+.1f} vs avg")
+        st.metric("Risk Tier", risk_label)
+        st.metric("Class Percentile", f"{percentile}th")
 
         labels = [d["feature"].replace("_", " ") for d in top_impacts][::-1]
         vals = [d["impact"] for d in top_impacts][::-1]
@@ -372,7 +378,6 @@ with tab_batch:
                 out_df["Risk_Tier"] = [score_to_risk_band(s)[0] for s in preds]
 
                 at_risk_n = int((out_df["Risk_Tier"] == "At-Risk").sum())
-                on_track_n = int((out_df["Risk_Tier"] == "On-Track").sum())
                 high_n = int((out_df["Risk_Tier"] == "High-Performer").sum())
 
                 k1, k2, k3, k4 = st.columns(4)
