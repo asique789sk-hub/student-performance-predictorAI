@@ -31,7 +31,7 @@ from src.features import add_engineered_features, get_feature_columns, PROTECTED
 from src.coach import generate_study_plan
 
 st.set_page_config(
-    page_title="AI Student Performance Predictor",
+    page_title="Student Performance Predictor",
     page_icon="🎓",
     layout="wide",
 )
@@ -39,12 +39,21 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .block-container { padding-top: 2rem; padding-bottom: 2rem; max-width: 1120px; }
+    .block-container { padding-top: 1.5rem; padding-bottom: 2rem; max-width: 1080px; }
     [data-testid="stMetric"] {
-        background: #FFFFFF;
-        border: 1px solid #E5E7EB;
+        background: rgba(128, 128, 128, 0.08);
+        border: 1px solid rgba(128, 128, 128, 0.22);
         border-radius: 10px;
-        padding: 14px 18px;
+        padding: 12px 16px;
+    }
+    .stButton > button[kind="primary"] {
+        background-color: #0F766E;
+        border-color: #0F766E;
+        color: #FFFFFF;
+    }
+    .stButton > button[kind="primary"]:hover {
+        background-color: #115E59;
+        border-color: #115E59;
     }
     #MainMenu, footer { visibility: hidden; }
     </style>
@@ -70,7 +79,7 @@ def compute_shap_row(explainer_tuple, X_trans):
     return explainer(X_trans).values[0]
 
 
-@st.cache_resource(show_spinner="Training explainable AI models (XGBoost + SHAP)...")
+@st.cache_resource(show_spinner="Training models...")
 def load_and_train_models():
     """Load dataset, benchmark 3 models, fit XGBoost + SHAP explainer, and run fairness audit."""
     df = pd.read_csv(BASE_DIR / "data" / "student_performance.csv")
@@ -163,8 +172,8 @@ def explain_single_student(pipe, explainer, row_df: pd.DataFrame):
 
 pipe, explainer, metrics_df, fairness_df, total_rows = load_and_train_models()
 
-st.title("🎓 AI-Based Student Performance Predictor")
-st.caption("Explainable Machine Learning (XGBoost + SHAP) paired with a Gemini AI Study Coach · BTech CSE (AI/ML) Final Year Project")
+st.markdown("### Student Performance Predictor")
+st.caption("XGBoost · SHAP Explainability · Gemini Study Coach")
 
 # Sidebar: Student Input Profile
 st.sidebar.header("Student Profile")
@@ -203,43 +212,40 @@ student_dict = {
 student_df = pd.DataFrame([student_dict])
 
 pred_score, top_impacts, pos_drivers, neg_drivers = explain_single_student(pipe, explainer, student_df)
-risk_label, risk_color = score_to_risk_band(pred_score)
+risk_label, _ = score_to_risk_band(pred_score)
 
-tab_predict, tab_sim, tab_research = st.tabs(["📊 Prediction & AI Coach", "🔄 What-If Habit Simulator", "🔬 BTech Model & Fairness Report"])
+tab_predict, tab_sim, tab_research = st.tabs(["Prediction & Coach", "What-If Simulator", "Model & Fairness"])
 
 with tab_predict:
     col_left, col_right = st.columns([1.15, 1.0], gap="large")
 
     with col_left:
-        st.subheader("Predicted Exam Score & SHAP Drivers")
+        st.markdown("##### Predicted Score & Habit Drivers")
         m1, m2 = st.columns(2)
-        m1.metric("Predicted Final Score", f"{pred_score:.1f} / 100")
-        m2.metric("Academic Risk Tier", risk_label)
+        m1.metric("Predicted Score", f"{pred_score:.1f} / 100")
+        m2.metric("Risk Tier", risk_label)
 
-        # Horizontal SHAP impact chart
-        labels = [d["feature"] for d in top_impacts][::-1]
+        labels = [d["feature"].replace("_", " ") for d in top_impacts][::-1]
         vals = [d["impact"] for d in top_impacts][::-1]
-        colors = ["#0F766E" if v >= 0 else "#DC2626" for v in vals]
+        colors = ["#14B8A6" if v >= 0 else "#F43F5E" for v in vals]
 
-        fig, ax = plt.subplots(figsize=(6.5, 3.8))
+        fig, ax = plt.subplots(figsize=(6.4, 3.6))
         fig.patch.set_alpha(0.0)
         ax.set_facecolor("none")
-        ax.barh(labels, vals, color=colors, height=0.6)
-        ax.axvline(0, color="#9CA3AF", linewidth=1)
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        ax.spines["left"].set_color("#E5E7EB")
-        ax.spines["bottom"].set_color("#E5E7EB")
-        ax.tick_params(colors="#374151", labelsize=9)
-        ax.set_xlabel("SHAP Impact on Score (points)", color="#4B5563", fontsize=9)
-        ax.set_title("Top Habit Drivers (Teal = Up, Red = Down)", color="#111827", fontsize=11, pad=10)
+        ax.barh(labels, vals, color=colors, height=0.58)
+        ax.axvline(0, color="#6B7280", linewidth=0.9)
+        for spine in ["top", "right", "left"]:
+            ax.spines[spine].set_visible(False)
+        ax.spines["bottom"].set_color("#6B7280")
+        ax.tick_params(colors="#9CA3AF", labelsize=9, length=0)
+        ax.set_xlabel("SHAP Impact (points)", color="#9CA3AF", fontsize=9)
         plt.tight_layout()
         st.pyplot(fig, transparent=True)
         plt.close(fig)
 
     with col_right:
-        st.subheader("Gemini AI Personalized Study Coach")
-        st.write("Generates a 7-day study recovery plan grounded strictly in this student's SHAP drivers.")
+        st.markdown("##### Gemini AI Study Coach")
+        st.caption("Creates a 7-day study plan from your top SHAP habit drivers.")
 
         api_key = ""
         try:
@@ -249,8 +255,8 @@ with tab_predict:
         if not api_key:
             api_key = os.getenv("GEMINI_API_KEY", "")
 
-        if st.button("✨ Generate Personalized 7-Day AI Study Plan", type="primary", use_container_width=True):
-            with st.spinner("Gemini is crafting a personalized plan from your SHAP drivers..."):
+        if st.button("Generate 7-Day AI Study Plan", type="primary", use_container_width=True):
+            with st.spinner("Crafting your 7-day plan..."):
                 plan_md = generate_study_plan(
                     api_key=api_key,
                     student_profile=student_dict,
@@ -261,11 +267,11 @@ with tab_predict:
                 )
             st.markdown(plan_md)
         else:
-            st.info("Adjust the student sliders on the left, then click the button above to get a custom Gemini coaching plan.")
+            st.caption("Adjust the sliders on the left, then click above to generate your plan.")
 
 with tab_sim:
-    st.subheader("What-If Habit Simulator")
-    st.write("Test how improving specific habits changes your predicted exam score in real time.")
+    st.markdown("##### What-If Habit Simulator")
+    st.caption("Test how changing study hours, attendance, or sleep affects your predicted score.")
     c1, c2, c3 = st.columns(3)
     add_study = c1.slider("Add Weekly Study Hours", 0, 15, 4)
     add_att = c2.slider("Boost Attendance (%)", 0, 20, 5)
@@ -280,14 +286,14 @@ with tab_sim:
     delta = sim_score - pred_score
 
     s1, s2, s3 = st.columns(3)
-    s1.metric("Current Predicted Score", f"{pred_score:.1f}")
-    s2.metric("Simulated New Score", f"{sim_score:.1f}", delta=f"{delta:+.1f} pts")
+    s1.metric("Current Score", f"{pred_score:.1f}")
+    s2.metric("Simulated Score", f"{sim_score:.1f}", delta=f"{delta:+.1f} pts")
     s3.metric("New Risk Tier", score_to_risk_band(sim_score)[0])
 
 with tab_research:
-    st.subheader("Model Evaluation & Fairness Audit (For BTech Examiners)")
-    st.write(f"Trained on **{total_rows:,} student records** with an 80/20 leakage-free split. Protected demographic attributes (`Gender`, `Family_Income`, `School_Type`) are excluded from training and audited below.")
-    st.markdown("#### 1. Model Comparison Table")
+    st.markdown("##### Model Evaluation & Fairness Audit")
+    st.caption(f"Trained on {total_rows:,} records (80/20 split). Gender, Family_Income, and School_Type are excluded from training.")
+    st.markdown("**Model Comparison**")
     st.dataframe(metrics_df, use_container_width=True, hide_index=True)
-    st.markdown("#### 2. Subgroup Fairness Audit (XGBoost Test MAE)")
+    st.markdown("**Subgroup Fairness Audit (XGBoost Test MAE)**")
     st.dataframe(fairness_df, use_container_width=True, hide_index=True)
