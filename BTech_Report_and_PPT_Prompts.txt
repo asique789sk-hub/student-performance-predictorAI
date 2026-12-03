@@ -1,0 +1,30 @@
+====================================================================
+GEMINI PRO COPY-PASTE PROMPTS FOR YOUR BTECH FINAL YEAR SUBMISSION
+====================================================================
+
+1. PROJECT REPORT PROMPT (Paste into Gemini Pro after running Colab):
+--------------------------------------------------------------------
+I am a BTech CSE (AI & ML) final-year student. My project title is "AI-Based Student Performance Predictor with Explainable ML and Generative Study Coaching".
+Architecture:
+- Dataset: Student Performance Factors (1,500+ rows, study hours, attendance, sleep, previous scores, tutoring, motivation, etc.)
+- Preprocessing: Leakage-free 80/20 split, scikit-learn ColumnTransformer, engineered features (Study_Attendance_Index, Sleep_Deficit, Effort_Momentum).
+- Models benchmarked: Linear Regression (Ridge), Random Forest, and XGBoost (winning model).
+- Explainability: SHAP TreeExplainer computing per-student positive and negative habit drivers.
+- Generative Layer: Gemini API (google-genai SDK) turning SHAP drivers into a personalized 7-day study recovery plan.
+- Ethics: Fairness audit excluding protected demographic columns (Gender, Family_Income, School_Type) and verifying subgroup MAE.
+- Deployment: Live interactive web app on Streamlit Community Cloud with a What-If Habit Simulator.
+
+[PASTE YOUR COLAB model_comparison.csv AND fairness_audit.csv NUMBERS HERE]
+
+Write a formal, university-ready BTech Final Year Project Report covering:
+Abstract, Chapter 1 (Introduction & Problem Statement), Chapter 2 (Literature Review), Chapter 3 (System Architecture & Methodology), Chapter 4 (Implementation & Tech Stack), Chapter 5 (Experimental Results, SHAP Analysis & Fairness Audit), Chapter 6 (Conclusion & Future Scope), and IEEE-style References.
+
+
+2. GAMMA PPT OUTLINE PROMPT (Paste into Gemini Pro, then paste output into gamma.app):
+--------------------------------------------------------------------
+Create a crisp 12-slide BTech Final Year Project defense presentation outline for "AI-Based Student Performance Predictor" (XGBoost + SHAP + Gemini AI Study Coach + Streamlit). Include slide titles, 3-4 short bullet points per slide, and specify where to insert my Colab charts (model_comparison.png, actual_vs_predicted.png, shap_summary.png) and live app screenshot.
+
+
+3. VIVA EXAMINER PRACTICE PROMPT (Paste into Gemini Pro 2 days before viva):
+--------------------------------------------------------------------
+Act as a strict BTech CSE (AI/ML) external viva examiner. My project is an AI-Based Student Performance Predictor built with XGBoost, SHAP, Streamlit, and the Gemini API. Ask me 1 question at a time (12 questions total) from basic to advanced, wait for my answer, grade it out of 10, and give me a crisp 2-sentence ideal answer I can memorize.
