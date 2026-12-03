@@ -36,6 +36,22 @@ st.set_page_config(
     layout="wide",
 )
 
+st.markdown(
+    """
+    <style>
+    .block-container { padding-top: 2rem; padding-bottom: 2rem; max-width: 1120px; }
+    [data-testid="stMetric"] {
+        background: #FFFFFF;
+        border: 1px solid #E5E7EB;
+        border-radius: 10px;
+        padding: 14px 18px;
+    }
+    #MainMenu, footer { visibility: hidden; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 
 def build_shap_explainer(model, X_background):
     """Create TreeExplainer with a safe fallback for XGBoost >=3.0 / SHAP base_score mismatches."""
@@ -205,13 +221,20 @@ with tab_predict:
         vals = [d["impact"] for d in top_impacts][::-1]
         colors = ["#0F766E" if v >= 0 else "#DC2626" for v in vals]
 
-        fig, ax = plt.subplots(figsize=(6.5, 4.0))
-        ax.barh(labels, vals, color=colors)
-        ax.axvline(0, color="#0F172A", linewidth=1)
-        ax.set_xlabel("SHAP Impact on Predicted Score (points)")
-        ax.set_title("Top Habits Pushing This Score Up (Teal) or Down (Red)")
+        fig, ax = plt.subplots(figsize=(6.5, 3.8))
+        fig.patch.set_alpha(0.0)
+        ax.set_facecolor("none")
+        ax.barh(labels, vals, color=colors, height=0.6)
+        ax.axvline(0, color="#9CA3AF", linewidth=1)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.spines["left"].set_color("#E5E7EB")
+        ax.spines["bottom"].set_color("#E5E7EB")
+        ax.tick_params(colors="#374151", labelsize=9)
+        ax.set_xlabel("SHAP Impact on Score (points)", color="#4B5563", fontsize=9)
+        ax.set_title("Top Habit Drivers (Teal = Up, Red = Down)", color="#111827", fontsize=11, pad=10)
         plt.tight_layout()
-        st.pyplot(fig)
+        st.pyplot(fig, transparent=True)
         plt.close(fig)
 
     with col_right:
